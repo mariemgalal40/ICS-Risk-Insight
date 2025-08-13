@@ -1,157 +1,4 @@
-# import os
-# import tempfile
-# import logging
 
-# from fastapi import FastAPI, HTTPException
-# from fastapi.middleware.cors import CORSMiddleware
-# from fastapi.responses import FileResponse
-# from pydantic import BaseModel
-# from typing import List
-# import httpx
-# from dotenv import load_dotenv
-# from reportlab.lib.pagesizes import A4
-# from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-# from reportlab.lib.styles import getSampleStyleSheet
-
-# # Setup logging
-# logging.basicConfig(level=logging.INFO)
-
-# # Load environment variables from .env
-# load_dotenv()
-
-# app = FastAPI()
-
-# # Configure CORS
-# app.add_middleware(
-#     CORSMiddleware,
-#     allow_origins=["http://localhost:8081"],  # Adjust to your frontend origin
-#     allow_credentials=True,
-#     allow_methods=["*"],
-#     allow_headers=["*"],
-# )
-
-# GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-# if not GROQ_API_KEY:
-#     raise RuntimeError("GROQ_API_KEY environment variable not set!")
-
-# GROQ_MODEL = "llama3-70b-8192"
-
-# class Technique(BaseModel):
-#     id: str
-#     name: str
-#     tactic: str
-#     description: str
-
-# class RiskScore(BaseModel):
-#     techniqueId: str
-#     score: float
-#     likelihood: int
-#     impact: int
-
-# class AssetData(BaseModel):
-#     id: str
-#     name: str
-#     type: str
-
-# class ReportRequest(BaseModel):
-#     asset: AssetData
-#     techniques: List[Technique]
-#     riskScores: List[RiskScore]
-#     averageRisk: float
-
-# async def generate_ai_mitigation_plan(asset, techniques, riskScores, averageRisk):
-#     techniques_list = "\n".join(
-#         [f"- {t.name} (Tactic: {t.tactic})" for t in techniques]
-#     )
-#     risk_summary = f"Average Risk Score: {averageRisk}\n"
-#     risk_summary += "\n".join(
-#         [f"{r.techniqueId}: {r.score} (Likelihood {r.likelihood}, Impact {r.impact})" for r in riskScores]
-#     )
-
-#     prompt = f"""
-# You are a cybersecurity analyst specialized in MITRE ATT&CK for ICS.
-# Asset: {asset.name}
-# Techniques:
-# {techniques_list}
-# Risk Summary:
-# {risk_summary}
-
-# Based on MITRE ATT&CK for ICS, write a detailed mitigation plan.
-# Include:
-# 1. Recommended mitigations
-# 2. Actions required to fully address the issue
-# 3. Prioritization of steps
-# Provide clear, actionable steps.
-# """
-
-#     try:
-#         async with httpx.AsyncClient() as client:
-#             response = await client.post(
-#                 "https://api.groq.com/openai/v1/chat/completions",
-#                 headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-#                 json={
-#                     "model": GROQ_MODEL,
-#                     "messages": [{"role": "user", "content": prompt}],
-#                     "temperature": 0.2,
-#                 },
-#                 timeout=30.0,
-#             )
-#             response.raise_for_status()
-#             data = response.json()
-#             return data["choices"][0]["message"]["content"]
-
-#     except httpx.HTTPStatusError as exc:
-#         logging.error(f"GROQ API returned an error: {exc.response.status_code} - {exc.response.text}")
-#         raise HTTPException(status_code=500, detail=f"GROQ API call failed: {exc.response.text}")
-#     except Exception as e:
-#         logging.error(f"Unexpected error when calling GROQ API: {e}")
-#         raise HTTPException(status_code=500, detail="Failed to generate AI mitigation plan")
-
-# def create_pdf_report(asset, techniques, riskScores, ai_text, filename):
-#     styles = getSampleStyleSheet()
-#     doc = SimpleDocTemplate(filename, pagesize=A4)
-#     story = []
-
-#     story.append(Paragraph(f"Risk Assessment Report - {asset.name}", styles["Title"]))
-#     story.append(Spacer(1, 12))
-#     story.append(Paragraph("Techniques Assessed:", styles["Heading2"]))
-#     for t in techniques:
-#         story.append(Paragraph(f"- {t.name} (Tactic: {t.tactic})", styles["Normal"]))
-
-#     story.append(Spacer(1, 12))
-#     story.append(Paragraph("Risk Scores:", styles["Heading2"]))
-#     for r in riskScores:
-#         story.append(Paragraph(f"{r.techniqueId}: {r.score} (Likelihood {r.likelihood}, Impact {r.impact})", styles["Normal"]))
-
-#     story.append(Spacer(1, 12))
-#     story.append(Paragraph("AI-Generated Mitigation Plan", styles["Heading2"]))
-#     for line in ai_text.split("\n"):
-#         story.append(Paragraph(line.strip(), styles["Normal"]))
-
-#     doc.build(story)
-#     return filename
-
-# @app.post("/generate-pdf-report")
-# async def generate_pdf_report(request: ReportRequest):
-#     ai_text = await generate_ai_mitigation_plan(
-#         request.asset, request.techniques, request.riskScores, request.averageRisk
-#     )
-    
-#     # Create a temp file for PDF in a cross-platform way
-#     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmpfile:
-#         pdf_path = tmpfile.name
-
-#     create_pdf_report(request.asset, request.techniques, request.riskScores, ai_text, pdf_path)
-#     logging.info(f"PDF generated at {pdf_path}")
-
-#     return FileResponse(pdf_path, filename=os.path.basename(pdf_path), media_type="application/pdf")
-
-# @app.post("/generate-mitigation-plan")
-# async def generate_mitigation_plan_endpoint(request: ReportRequest):
-#     ai_text = await generate_ai_mitigation_plan(
-#         request.asset, request.techniques, request.riskScores, request.averageRisk
-#     )
-#     return {"ai_plan_text": ai_text}
 
 
 
@@ -176,13 +23,13 @@ app = FastAPI()
 # Configure CORS to allow your frontend origin
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8081"],  # Adjust if frontend runs elsewhere
+    allow_origins=["http://localhost:8081"], 
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")  //add the key in .env file
 if not GROQ_API_KEY:
     raise RuntimeError("GROQ_API_KEY environment variable not set!")
 
